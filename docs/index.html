@@ -1,81 +1,93 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#164a78"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ピースさがし"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<title>ピースの場所さがし</title>
-<meta name="claude:search" content="ジグソーパズルのピースを写真に撮ると、完成図のどこに入るかを地図と向きで示す道具。最初の画面で完成図を撮れば、どのパズルでも始められる。1枚の写真に複数のピースを並べてまとめて調べられ、はめたピースの記録も残る。青い背景に完成図を大きく表示する。">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" id="mani" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ffd6e4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="パズルみっけ"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>パズルみっけ</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light;--mat:#164a78;--deep:#0e3557;--paper:#fff;--ink:#14222e;--soft:#5a6b79;--line:#d5dde3;--red:#d8361f;--ok:#1d7a46}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--mat);color:#fff;font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
-button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;min-height:48px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-:focus-visible,.btn:focus-within{outline:3px solid #ffd84d;outline-offset:2px}
-.wrap{max-width:1100px;margin:auto;padding:0 16px}
-canvas{display:block;max-width:100%}
+:root{color-scheme:light;--bg:#ffe3ec;--ink:#54233f;--soft:#8a5672;--pink:#d92d6b;--pale:#fff0f5;--rose:#ffc4d8;--mint:#c9f0e2;--lav:#e6dcff;--lemon:#fff0b0;--ok:#13795b}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:500 16px/1.65 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;overflow-x:clip;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23fff' opacity='.55'%3E%3Cpath id='p' d='M24 34h15c-4-6-3-14 5-14s9 8 5 14h15v15c6-4 14-3 14 5s-8 9-14 5v15H24V60c5 3 12 2 12-6s-7-9-12-5z' transform='rotate(-14 44 54)'/%3E%3Cpath d='M160 150c-7-12-24-5-19 8 3 8 12 13 19 19 7-6 16-11 19-19 5-13-12-20-19-8z'/%3E%3C/g%3E%3Cg opacity='.75'%3E%3Ccircle cx='150' cy='48' r='9' fill='%23fff0b0'/%3E%3Ccircle cx='60' cy='160' r='7' fill='%23c9f0e2'/%3E%3Ccircle cx='104' cy='112' r='5' fill='%23e6dcff'/%3E%3Ccircle cx='200' cy='100' r='6' fill='%23ffc4d8'/%3E%3C/g%3E%3C/svg%3E")}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:99px;min-height:50px;padding:10px 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;background:var(--pale);color:var(--ink);position:relative}
+.p{background:var(--pink)!important;color:#fff!important;box-shadow:0 4px 0 #a81c4e}.p:active{transform:translateY(3px);box-shadow:0 1px 0 #a81c4e}
+.o{background:#fff!important;box-shadow:inset 0 0 0 2px var(--rose)}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.btn:focus-within{outline:3px solid #7a4fd0;outline-offset:2px}
+h1,h2{font-weight:900;margin:0;line-height:1.3}h1{font-size:25px;overflow-wrap:anywhere}h2{font-size:19px}p{margin:0}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}.box{background:#fff;border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 3px 0 rgba(217,45,107,.13)}
+.box h2+p,.box p+p{margin-top:4px}.box .btn,.box>button{width:100%;margin-top:12px}
+.in{display:block;width:100%;font:inherit;font-size:16px;min-height:50px;border:2px solid var(--rose);border-radius:14px;padding:8px 14px;background:#fff;color:var(--ink)}
+canvas{display:block;max-width:100%}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::after{content:"▾";margin-left:auto}details[open] summary::after{content:"▴"}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-[hidden]{display:none!important}
-#home{padding:22px 0 40px}#home h1{font-size:30px}#home .lead{color:#d3e3f0;margin:6px 0 16px}
-.big{width:100%;background:var(--red);color:#fff;font-size:18px;min-height:60px;position:relative}.big input,.file{position:absolute;opacity:0;width:1px;height:1px}
-.alt{width:100%;background:transparent;color:#fff;border:2px solid #7fa6c6;margin-top:10px}
-#join{margin-top:20px}#join div{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}#join input{font:inherit;min-height:48px;border:0;border-radius:8px;padding:8px 12px;color:var(--ink);background:#fff}#join button{background:#fff;color:var(--ink)}
-#a2hs{margin-top:26px;background:var(--deep);border-radius:12px;padding:12px 16px}#a2hs summary{font-weight:700;min-height:32px;cursor:pointer}#none{color:#d3e3f0}
-#home h2{margin:26px 0 10px}#pz{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
-.pz{background:#fff;color:var(--ink);border-radius:12px;overflow:hidden}.pz .open{display:block;width:100%;padding:0;border-radius:0;background:none;color:inherit;text-align:left}.pz img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--deep)}
-.pz b{display:block;font-size:18px;padding:10px 14px 0;overflow-wrap:anywhere}.pz small{display:block;font-size:14px;font-weight:400;color:var(--soft);padding:0 14px 10px}.pz .del{background:#e3e9ee;color:var(--ink);min-height:44px;margin:0 14px 14px;padding:8px 12px}
-#setup{padding:16px 0 40px}#setup h1{margin-bottom:6px}#corner{width:100%;touch-action:none;border-radius:6px;background:var(--deep)}
-.f{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin:16px 0}.f label{font-size:15px}.f .wide{grid-column:1/-1}.f input,.f select{display:block;width:100%;font:inherit;min-height:48px;border:0;border-radius:8px;padding:8px 12px;background:#fff;color:var(--ink)}
-.two{display:grid;grid-template-columns:2fr 1fr;gap:10px}.two .go{background:var(--red);color:#fff}.two button{background:#fff;color:var(--ink)}
-#back{background:transparent;color:#fff;padding:6px 0;min-height:44px}
-#undo{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:6px 0 14px}#undo .btn{background:#ffd84d;color:var(--ink)}#undo button{background:#fff;color:var(--ink)}
-#stop{background:#fff;color:var(--ink);width:100%;margin:6px 0 12px}
+#home{padding:18px 0 44px}.hero{text-align:center}.hero svg{width:230px;max-width:70%;display:block;margin:0 auto 4px}.hero h1{font-size:38px;color:var(--pink);letter-spacing:.02em}
+#home .cols{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
+#pz{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin-top:10px}#cont{margin-top:18px}
+.pz{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 3px 0 rgba(217,45,107,.13)}.pz .open{display:block;width:100%;padding:0;border-radius:0;background:none;text-align:left}.pz img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:var(--rose)}
+.pz b{display:block;font-size:19px;font-weight:900;padding:10px 16px 0;overflow-wrap:anywhere}.pz small{display:block;font-size:14px;color:var(--soft);padding:0 16px 4px}.pz .del{background:none;color:var(--soft);font-size:14px;font-weight:500;text-decoration:underline;min-height:44px;margin:0 0 6px;padding:4px 16px}
+#hmsg:not(:empty){background:var(--lemon);border-radius:16px;padding:10px 14px;margin-top:14px}
 </style>
-<main id="home"><div class="wrap"><h1>ピースの場所さがし</h1><p class="lead">完成図を一度撮れば、ピースの写真から入る場所を探せます。</p>
-<label class="btn big">完成図を撮って新しく始める<input type="file" id="newCam" accept="image/*" capture="environment"></label>
-<label class="btn alt">完成図を写真から選ぶ<input class="file" type="file" id="newLib" accept="image/*"></label>
+<main id="home"><div class="wrap">
+<div class="hero"><svg viewBox="0 0 230 120" aria-hidden="true"><g transform="rotate(-8 70 66)"><path d="M32 40h26c-7-10-5-24 9-24s16 14 9 24h26v26c10-7 24-5 24 9s-14 16-24 9v24H32V84c10 6 21 4 21-9s-11-15-21-9z" fill="#ff9dbd"/><circle cx="56" cy="72" r="3.6" fill="#54233f"/><circle cx="82" cy="72" r="3.6" fill="#54233f"/><path d="M63 79q6 6 12 0" fill="none" stroke="#54233f" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="81" r="5" fill="#ff6f9f" opacity=".6"/><circle cx="90" cy="81" r="5" fill="#ff6f9f" opacity=".6"/></g><g transform="translate(108 4) rotate(9 50 60)"><path d="M32 38h64v68H72c6-10 4-21-9-21s-15 11-9 21H32V82c-10 7-24 5-24-9s14-16 24-9z" fill="#a9e6d0"/><circle cx="54" cy="62" r="3.6" fill="#54233f"/><circle cx="80" cy="62" r="3.6" fill="#54233f"/><path d="M61 68q6 6 12 0" fill="none" stroke="#54233f" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="71" r="5" fill="#ff8fb3" opacity=".6"/><circle cx="88" cy="71" r="5" fill="#ff8fb3" opacity=".6"/></g><path d="M116 14c-3-6-12-3-10 4 2 4 6 7 10 10 4-3 8-6 10-10 2-7-7-10-10-4z" fill="#d92d6b"/></svg>
+<h1>パズルみっけ</h1><p>ピースを撮ると、入る場所がわかります。</p></div>
 <p id="hmsg" role="status"></p>
-<form id="join"><label for="link">招待リンクを受け取った人</label><div><input id="link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここにリンクを貼り付ける"><button>参加</button></div></form>
-<h2>続きから</h2><p id="none" hidden>まだパズルがありません。</p><div id="pz"></div>
-<details id="a2hs"><summary>ホーム画面に追加してアプリのように使う</summary><p><b>iPhone：</b>Safariでこのページを開き、共有ボタンから「ホーム画面に追加」を選びます。</p><p><b>Android：</b>Chromeの右上のメニューから「ホーム画面に追加」を選びます。</p><p>iPhoneでは、ブラウザとホーム画面のアプリで記録が別々になります。先にホーム画面へ追加し、アプリを開いてから招待リンクを貼り付けてください。</p></details></div></main>
-<main id="setup" hidden><div class="wrap"><h1>完成図の四隅を合わせる</h1><p>4つの丸を、絵の四隅へ動かしてください。箱の文字や枠は含めず、絵だけを囲みます。動かしている間は拡大して表示します。</p>
+<section id="cont" hidden><h2>つづきから</h2><div id="pz"></div></section>
+<div class="cols">
+<section class="box"><h2>新しいパズルを始める</h2><p>はじめに、箱などの完成図を撮ります。</p>
+<label class="btn p">完成図を撮る<input type="file" id="newCam" accept="image/*" capture="environment"></label>
+<label class="btn o">写真から選ぶ<input type="file" id="newLib" accept="image/*"></label></section>
+<section class="box"><h2>友だちのパズルに参加する</h2><p>LINEなどで届いたリンクをコピーしてから、下のボタンを押してください。</p>
+<button id="paste" class="p">コピーしたリンクで参加</button>
+<p id="pmsg" role="status" style="font-size:14px;margin-top:8px">「ペースト」と表示されたら、それも押してください。</p>
+<details id="hand"><summary>自分で貼り付ける</summary><form id="join"><input class="in" id="link" aria-label="招待リンク" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここを長押ししてペースト"><button class="o" style="width:100%;margin-top:8px">参加する</button></form></details></section>
+</div>
+<details id="a2hs" class="box"><summary>ホーム画面に追加する</summary><p><b>iPhone：</b>Safariの共有ボタンを押し、「ホーム画面に追加」を選びます。</p><p><b>Android：</b>Chromeの右上のメニューから「ホーム画面に追加」を選びます。</p></details>
+</div></main>
+<style>
+#setup{padding:18px 0 40px}#setup h1{margin-bottom:6px}#corner{width:100%;touch-action:none;border-radius:16px;background:var(--rose);margin-top:12px}
+.f{display:grid;gap:12px;grid-template-columns:1fr 1fr}.f label{font-size:15px;font-weight:700}.f .wide{grid-column:1/-1}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-top:14px}
+</style>
+<main id="setup" hidden><div class="wrap"><h1>絵の四隅を合わせる</h1><p>4つの丸を、絵の四隅へ動かしてください。箱の文字や枠は入れず、絵だけを囲みます。</p>
 <canvas id="corner"></canvas>
-<div class="f"><label class="wide">パズルの名前<input id="fname" maxlength="40" placeholder="例：海の生き物"></label>
-<label class="wide">ピース数<input id="fcount" type="number" inputmode="numeric" min="48" max="3000" value="1000"></label>
-<label>横の長さ（cm）<input id="fw" type="number" inputmode="decimal" min="5" max="200" step="0.1" value="75"></label><label>縦の長さ（cm）<input id="fh" type="number" inputmode="decimal" min="5" max="200" step="0.1" value="50"></label></div>
-<p id="smsg" role="status">ピース数と大きさは箱に書かれています。</p>
-<div class="two"><button class="go" id="make">この完成図で始める</button><button id="cancel">やめる</button></div></div></main>
+<div class="box"><div class="f"><label class="wide">パズルの名前<input class="in" id="fname" maxlength="40" placeholder="例：海の生き物"></label>
+<label class="wide">ピース数<input class="in" id="fcount" type="number" inputmode="numeric" min="48" max="3000" value="1000"></label>
+<label>横（cm）<input class="in" id="fw" type="number" inputmode="decimal" min="5" max="200" step="0.1" value="75"></label><label>縦（cm）<input class="in" id="fh" type="number" inputmode="decimal" min="5" max="200" step="0.1" value="50"></label></div>
+<p id="smsg" role="status" style="margin-top:10px">ピース数と大きさは箱に書かれています。</p></div>
+<div class="two"><button class="p" id="make">このパズルを始める</button><button class="o" id="cancel">やめる</button></div></div></main>
 <div id="play" hidden>
 <style>
-header{padding:14px 0 10px}h1{font-size:24px;line-height:1.2;margin:0;font-weight:900}header p{margin:2px 0 0;font-size:14px;color:#d3e3f0}
-#map{width:100%;background:var(--deep);cursor:crosshair}
-.take{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:14px 0 6px}.take .btn{background:var(--red);color:#fff}.take .btn+.btn{background:#fff;color:var(--ink)}
-.take input{position:absolute;opacity:0;width:1px;height:1px}.take[aria-disabled=true]{opacity:.5;pointer-events:none}
-#msg{min-height:26px;font-size:15px;margin:4px 0}#bar{height:6px;background:var(--deep);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffd84d;transition:width .2s}
+header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;min-height:44px}#prog{font-weight:700;color:var(--soft)}#gauge{height:12px;background:#fff;border-radius:9px;overflow:hidden;margin-top:4px}#gauge i{display:block;height:100%;width:0;background:#ff8fb3;border-radius:9px;transition:width .4s}
+#map{width:100%;background:var(--rose);cursor:crosshair}
+#tip{display:flex;gap:8px;align-items:start;background:var(--mint);border-radius:18px;padding:12px 6px 12px 16px;margin-bottom:12px}#tip p{flex:1}#tip button{background:none;min-height:44px;padding:0 12px}
+.take{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:14px 0 8px}.take[aria-disabled=true]{opacity:.5;pointer-events:none}
+#msg{min-height:26px;font-weight:700;margin:6px 0}#bar{height:10px;background:#fff;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ff8fb3;transition:width .2s}
+#undo{display:grid;grid-template-columns:3fr 2fr;gap:10px;margin:6px 0 4px}#undo .btn{background:var(--lemon)}#stop{width:100%;margin:6px 0}
 </style>
-<div class="wrap"><header><button id="back">← パズルの一覧</button><h1 id="title"></h1><p id="prog"></p></header></div>
+<div class="wrap"><header><button id="back">← もどる</button><h1 id="title"></h1><p id="prog"></p><div id="gauge"><i></i></div></header>
+<div id="tip" role="status" hidden><p id="tiptext"></p><button id="tipx" aria-label="閉じる">✕</button></div></div>
 <div style="max-width:1100px;margin:auto"><canvas id="map" width="1500" height="1000" role="img" aria-label="完成図。見つけたピースの位置を番号で表示"></canvas></div>
 <div class="wrap">
-<div class="take" id="take" aria-disabled="true"><label class="btn">ピースを撮る<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="btn">写真から選ぶ<input type="file" id="lib" accept="image/*" multiple></label></div>
+<div class="take" id="take" aria-disabled="true"><label class="btn p">ピースを撮る<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="btn o">写真から選ぶ<input type="file" id="lib" accept="image/*" multiple></label></div>
 <div id="bar" hidden><i></i></div><p id="msg" role="status">準備しています…</p>
-<button id="stop" hidden>中止する</button>
-<div id="undo" hidden><label class="btn">取り消して撮り直す<input class="file" type="file" id="redo" accept="image/*" capture="environment"></label><button id="undoOnly">取り消すだけ</button></div>
+<button id="stop" class="o" hidden>中止する</button>
+<div id="undo" hidden><label class="btn">取り消して撮り直す<input type="file" id="redo" accept="image/*" capture="environment"></label><button id="undoOnly" class="o">取り消すだけ</button></div>
 </div>
 <style>
-#shot{background:var(--deep);padding:12px 0}#shot canvas{width:100%;max-width:560px;margin:auto;border-radius:6px}
-#list{background:#eef2f5;color:var(--ink);padding:16px 0 28px;min-height:120px}
-h2{font-size:18px;margin:0 0 10px}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
-.card{background:var(--paper);border-radius:12px;padding:14px;scroll-margin-top:8px}.card.done{opacity:.62}
-.top{display:flex;gap:10px;align-items:center;margin-bottom:8px}.no{background:var(--red);color:#fff;border-radius:99px;min-width:34px;height:34px;padding:0 8px;display:grid;place-items:center;font-weight:900}.done .no{background:var(--ok)}
-.lv{font-weight:700}.lv0{color:#a33a00}.lv1{color:#7a5a00}.lv2{color:var(--ok)}
-.pos{font-size:20px;font-weight:900;line-height:1.35;margin:0}.sub{font-size:14px;color:var(--soft);margin:0 0 10px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pair figure{margin:0}.pair canvas{width:100%;aspect-ratio:1;border-radius:8px;background:#23323f}.pair figcaption{font-size:13px;color:var(--soft);margin-top:3px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row button{background:#e3e9ee;color:var(--ink);min-height:44px;padding:8px 12px}.row .main{background:var(--ok);color:#fff;flex:1}.row button[aria-pressed=true]{background:var(--ink);color:#fff}
-.tips{background:var(--deep);padding:18px 0 32px}.tips ul{margin:0;padding-left:1.3em}
+#shot canvas{width:100%;max-width:560px;margin:14px auto 0;border-radius:18px}#list{padding:20px 0 0}#empty{margin-top:4px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));margin-top:10px}
+.card{background:#fff;border-radius:24px;padding:16px;scroll-margin-top:8px;box-shadow:0 3px 0 rgba(217,45,107,.13)}.card.done{background:#f1fbf7}
+.top{display:flex;gap:10px;align-items:center;margin-bottom:8px}.no{background:var(--pink);color:#fff;border-radius:99px;min-width:36px;height:36px;padding:0 8px;display:grid;place-items:center;font-weight:900}.done .no{background:var(--ok)}
+.lv{font-weight:700}.lv0{color:#a33a00}.lv1{color:#7a5a00}.lv2,.done .lv{color:var(--ok)}
+.pos{font-size:21px;font-weight:900;line-height:1.35}.sub{font-size:14px;color:var(--soft);margin:0 0 10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair figure{margin:0}.pair canvas{width:100%;aspect-ratio:1;border-radius:16px;background:var(--lav)}.pair figcaption{font-size:14px;color:var(--soft);margin-top:3px;text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row button{min-height:44px;padding:8px 14px;background:var(--pale)}.row .main{background:var(--ok);color:#fff;flex:1}.row button[aria-pressed=true]{background:var(--ink);color:#fff}
+#share .b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#share button,#share a{margin:0;text-decoration:none}#share .wide{grid-column:1/-1}#line{background:#06783b;color:#fff}
+.tips{padding:0 0 44px}.tips ul{margin:8px 0 0;padding-left:1.3em}
 </style>
-<style>#share{background:var(--deep);border-radius:12px;padding:14px;margin:4px 0 18px}#share p{margin:0 0 10px;font-size:15px}#share .b{display:flex;flex-wrap:wrap;gap:8px}#share button{background:#fff;color:var(--ink);flex:1}#url{display:block;width:100%;font:inherit;font-size:16px;min-height:44px;border:0;border-radius:8px;padding:8px 12px;margin-bottom:8px;color:var(--ink);background:#fff}</style>
-<div class="wrap"><div id="share"><p id="shmsg" role="status"></p><input id="url" readonly hidden aria-label="招待リンク"><div class="b"><button id="doShare">みんなで共有する</button><button id="copy" hidden>リンクをコピー</button><button id="send" hidden>リンクを送る</button></div></div></div>
 <div id="shot" hidden><div class="wrap"><canvas id="photo"></canvas></div></div>
-<section id="list"><div class="wrap"><h2 id="lh">見つけたピース</h2><div class="grid" id="cards"></div><p id="empty">まだありません。ピースを絵の面を上にして下敷きに並べ、写真を撮ってください。</p></div></section>
-<section class="tips"><div class="wrap"><h2>うまく見つけるための撮り方</h2><ul><li>青い下敷きなど、無地で濃い色の上に置く</li><li>ピース同士を1cm以上離す。1枚に10個くらいまでなら一度に調べられる</li><li>真上から撮り、写真の端にピースがかからないようにする</li><li>照明の映り込みで白く光らない場所で撮る</li><li>黄色い線がピースの形とずれていたら、取り消して撮り直す</li></ul></div></section>
+<section id="list"><div class="wrap"><h2 id="lh">見つけたピース</h2><div class="grid" id="cards"></div><p id="empty">まだありません。ピースを絵の面を上にして並べ、「ピースを撮る」を押してください。</p></div></section>
+<div class="wrap"><section id="share" class="box" style="margin-top:20px"><h2>友だちといっしょに進める</h2><p id="shmsg" role="status"></p><input id="url" readonly hidden><div class="b"><button id="doShare" class="p wide">友だちをさそう</button><a id="line" class="btn wide" target="_blank" rel="noopener" hidden>LINEでさそう</a><button id="copy" class="o" hidden>リンクをコピー</button><button id="send" class="o" hidden>ほかの方法で送る</button></div></section></div>
+<section class="tips"><div class="wrap"><details class="box"><summary>うまく見つけるための撮り方</summary><ul><li>無地で濃い色の上に置く</li><li>ピース同士を1cm以上離す。1枚に10個くらいまでなら一度に調べられます</li><li>真上から撮り、写真の端にピースがかからないようにする</li><li>照明が映り込んで白く光らない場所で撮る</li><li>黄色い線がピースの形とずれていたら、取り消して撮り直す</li></ul></details></div></section>
 </div>
 <script src="config.js"></script><script src="core.js"></script>
 <script>
@@ -117,25 +129,31 @@ async function sync() {
   finally { syncing = null; if (again) { again = false; kick(); } } })();
 }
 setInterval(() => { if (!document.hidden) sync(); }, 5000); addEventListener('online', () => sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
-function share(t) { const c = !!puz?.code; $('shmsg').textContent = t || (c ? '共有中です。招待リンクを知っている人は、全員がこのパズルを見て更新できます。' : '家族や友人と、同じ進行状況を見ながら進められます。'); $('url').hidden = $('copy').hidden = !c; $('send').hidden = !c || !navigator.share; $('doShare').hidden = c; if (c) $('url').value = invite(puz); }
+const shareText = p => `パズル「${p.name}」をいっしょに進めよう！リンクを開くと参加できます。`;
+function share(t) { const c = !!puz?.code; $('shmsg').textContent = t || (c ? '共有中です。リンクを送った相手も、このパズルを見たり、はめたピースを記録したりできます。' : 'リンクを送ると、同じパズルの進み具合をいっしょに見られます。'); $('copy').hidden = $('line').hidden = !c; $('send').hidden = !c || !navigator.share; $('copy').className = 'o' + (navigator.share ? '' : ' wide'); $('doShare').hidden = c; if (c) { $('url').value = invite(puz); $('line').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(puz) + '\n' + invite(puz)); mark(puz); } }
+// iPhoneでは、共有パズルを開いたページをホーム画面に追加すると、そのパズルに直接入れるようにする
+const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, mani = $('mani');
+function mark(p) { if (app) return; const on = ios && p?.code; history.replaceState(null, '', location.pathname + (on ? '#j-' + p.code : '')); if (on) mani.remove(); else if (!mani.isConnected) document.head.append(mani); }
+const tip = t => { $('tiptext').textContent = t; $('tip').hidden = !t; }; $('tipx').onclick = () => tip('');
 $('doShare').onclick = async () => { const p = puz; $('doShare').disabled = true; share('共有の準備をしています…'); try { const code = secret(), own = secret(); await rpc('puzzle_create', { p_code: code, p_owner: own, p_name: p.name, p_pieces: p.count, p_w: p.w, p_h: p.h, p_image: await b64(p.blob) }); p.code = code; p.own = own; p.rev = 0; delete p.lost; for (const i of all) if (i.pz === p.id) { i.sent = false; i.dirty = 1; } await saveP(p); if (puz === p) share(); await sync(); } catch (e) { if (puz === p) share('共有を始められませんでした：' + e.message); } $('doShare').disabled = false; };
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText(invite(puz)); share('リンクをコピーしました。LINEなどに貼り付けて送ってください。'); } catch { $('url').select(); share('リンクを長押ししてコピーしてください。'); } };
-$('send').onclick = () => navigator.share({ title: puz.name, text: `パズル「${puz.name}」を一緒に進めましょう。`, url: invite(puz) }).catch(() => {});
-async function join(s) { const m = /#j-([A-Za-z0-9_-]{22,64})/.exec(s) || /^([A-Za-z0-9_-]{22,64})$/.exec(s.trim()); if (!m) { $('hmsg').textContent = '招待リンクの形になっていません。届いたリンク全体を貼り付けてください。'; return; }
-  let p = puzzles.find(q => q.code === m[1]); if (p) return start(p); $('hmsg').textContent = '共有パズルを読み込んでいます…';
-  try { const r = await rpc('puzzle_open', { p_code: m[1] }); if (!r) { $('hmsg').textContent = 'この招待リンクは使えません。共有が終了したか、リンクが途中で切れています。'; return; } p = { id: 'p' + Date.now(), name: r.name, count: r.count, w: r.w, h: r.h, blob: unb64(r.image, 'image/jpeg'), at: Date.now(), code: m[1], rev: 0 }; puzzles.unshift(p); await saveP(p); $('hmsg').textContent = ''; $('link').value = ''; await start(p); } catch (e) { $('hmsg').textContent = '読み込めませんでした：' + e.message; } }
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(invite(puz)); share('リンクをコピーしました。友だちに送ってください。'); } catch { $('url').hidden = false; $('url').className = 'in'; $('url').select(); share('下のリンクを長押ししてコピーしてください。'); } };
+$('send').onclick = () => navigator.share({ title: puz.name, text: shareText(puz), url: invite(puz) }).catch(() => {});
+async function join(s) { const m = /#j-([A-Za-z0-9_-]{22,64})/.exec(s) || /^([A-Za-z0-9_-]{22,64})$/.exec(s.trim()); if (!m) { $('hmsg').textContent = '招待リンクが見つかりませんでした。届いたリンクをコピーしてから、もう一度試してください。'; scrollTo(0, 0); return; }
+  let p = puzzles.find(q => q.code === m[1]); if (p) { $('hmsg').textContent = ''; return start(p); } $('hmsg').textContent = '共有パズルを読み込んでいます…';
+  try { const r = await rpc('puzzle_open', { p_code: m[1] }); if (!r) { $('hmsg').textContent = 'この招待リンクは使えません。共有が終了したか、リンクが途中で切れています。'; return; } p = { id: 'p' + Date.now(), name: r.name, count: r.count, w: r.w, h: r.h, blob: unb64(r.image, 'image/jpeg'), at: Date.now(), code: m[1], rev: 0 }; puzzles.unshift(p); await saveP(p); $('hmsg').textContent = ''; $('link').value = ''; start(p); tip(`「${p.name}」に参加しました。「ピースを撮る」を押すと、入る場所がわかります。` + (ios && !app ? '次からすぐ開けるように、Safariの共有ボタンから「ホーム画面に追加」もしておくと便利です。' : '')); } catch (e) { $('hmsg').textContent = '読み込めませんでした：' + e.message; } }
+$('paste').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch { $('pmsg').textContent = '読み取れませんでした。下の欄を長押しして、リンクをペーストしてください。'; $('hand').open = true; return; } join(t); };
 $('join').onsubmit = e => { e.preventDefault(); join($('link').value); };
-addEventListener('hashchange', () => { if (location.hash.startsWith('#j-')) { const s = location.hash; history.replaceState(null, '', location.pathname); join(s); } });
+addEventListener('hashchange', () => { if (location.hash.startsWith('#j-')) { const s = location.hash; join(s); } });
 // --- 計算係 ---
 const ask = (w, fn, a) => new Promise((ok, ng) => { const id = ++seq; wait.set(id, [ok, ng]); w.postMessage({ id, fn, a }); });
 const page = n => { for (const i of ['home', 'setup', 'play']) $(i).hidden = i !== n; scrollTo(0, 0); };
-async function boot() { db = await openDb(); all = (await tx('readonly', s => s.getAll())) || []; const p = (await tx('readonly', s => s.getAll(), 'puzzles')) || []; puzzles = p.sort((a, b) => b.at - a.at); navigator.storage?.persist?.().catch(() => {}); if (!db) $('hmsg').textContent = 'この開き方では記録を保存できません。通常のブラウザ画面で開いてください。'; home(); if (location.hash.startsWith('#j-')) { const s = location.hash; history.replaceState(null, '', location.pathname); join(s); } }
-function home() { gen++; for (const w of workers) w.terminate(); workers = []; wait.clear(); puz = null; ref = null; page('home'); $('none').hidden = !!puzzles.length;
-  $('pz').replaceChildren(...puzzles.map(p => { const d = el('div', 'pz'), o = el('button', 'open'), im = el('img'); im.alt = ''; im.src = (p.src ||= URL.createObjectURL(p.blob)); o.append(im, el('b', '', p.name), el('small', '', `はめたピース ${all.filter(i => i.pz === p.id && i.placed && !i.gone).length} / ${p.count}${p.code ? '・共有中' : ''}`)); o.onclick = () => start(p); d.append(o);
+async function boot() { db = await openDb(); all = (await tx('readonly', s => s.getAll())) || []; const p = (await tx('readonly', s => s.getAll(), 'puzzles')) || []; puzzles = p.sort((a, b) => b.at - a.at); navigator.storage?.persist?.().catch(() => {}); if (!db) $('hmsg').textContent = 'この開き方では記録を保存できません。通常のブラウザ画面で開いてください。'; const s = location.hash; home(); if (s.startsWith('#j-')) join(s); }
+function home() { gen++; for (const w of workers) w.terminate(); workers = []; wait.clear(); puz = null; ref = null; page('home'); $('cont').hidden = !puzzles.length; mark(null);
+  $('pz').replaceChildren(...puzzles.map(p => { const d = el('div', 'pz'), o = el('button', 'open'), im = el('img'); im.alt = ''; im.src = (p.src ||= URL.createObjectURL(p.blob)); o.append(im, el('b', '', p.name), el('small', '', `はめたピース ${all.filter(i => i.pz === p.id && i.placed && !i.gone).length} / ${p.count}${p.code ? '・友だちと共有中' : ''}`)); o.onclick = () => start(p); d.append(o);
     { const x = el('button', 'del', p.code && !p.own ? '一覧から外す' : '削除'); x.onclick = async () => { if (x.dataset.sure) { if (p.code && p.own) try { x.disabled = true; await rpc('puzzle_delete', { p_code: p.code, p_owner: p.own }); } catch (e) { x.disabled = false; x.textContent = '通信できず削除できませんでした。もう一度押す'; return; } await tx('readwrite', s => s.delete(p.id), 'puzzles'); for (const i of all.filter(i => i.pz === p.id)) await tx('readwrite', s => s.delete(i.id)); all = all.filter(i => i.pz !== p.id); puzzles = puzzles.filter(q => q !== p); home(); } else { x.dataset.sure = 1; x.textContent = p.code ? p.own ? '全員の記録が消えます。もう一度押すと削除' : 'この端末から外します。もう一度押す（共有は続きます）' : '記録もすべて消えます。もう一度押すと削除'; } }; d.append(x); }
     return d; })); }
 async function start(p) {
-  const my = ++gen; puz = p; page('play'); $('title').textContent = p.name; $('take').setAttribute('aria-disabled', 'true'); $('shot').hidden = $('undo').hidden = $('bar').hidden = $('stop').hidden = true; say('準備しています…'); last = []; sel = null; busy = false; items = [];
+  const my = ++gen; puz = p; page('play'); tip(''); $('title').textContent = p.name; $('take').setAttribute('aria-disabled', 'true'); $('shot').hidden = $('undo').hidden = $('bar').hidden = $('stop').hidden = true; say('準備しています…'); last = []; sel = null; busy = false; items = [];
   try {
     share(); const im = await createImageBitmap(p.blob); if (my !== gen) return; ref = im;
     Core.setup(p.count, p.w / p.h); [MW, MH] = Core.HI; $('map').width = MW; $('map').height = MH; items = all.filter(i => i.pz === p.id && !i.gone).sort((a, b) => a.no - b.no);
@@ -146,16 +164,16 @@ async function start(p) {
     await Promise.all(workers.map(w => ask(w, 'init', { ref: px, count: p.count, aspect: p.w / p.h }))); if (my !== gen) return; $('take').removeAttribute('aria-disabled'); say('準備ができました。ピースを撮ってください。');
   } catch (e) { if (my === gen) say('準備に失敗しました：' + e.message); }
 }
-$('back').onclick = home; if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('a2hs').hidden = true;
+$('back').onclick = home; if (app) $('a2hs').hidden = true;
 // --- 完成図の登録 ---
 let shot = null, quad = [], grab = -1;
 const load = async (f, max) => { const b = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, max / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(b, 0, 0, c.width, c.height); b.close(); return c; };
 const SIZES = [[108, 25.7, 18.2], [300, 38, 26], [500, 53, 38], [1000, 75, 50], [2000, 102, 73]]; let sized = false;
 function sizes() { if (sized) return; const s = SIZES.find(v => v[0] === +$('fcount').value); if (!s || !quad.length) return; const L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), wide = L(quad[0], quad[1]) + L(quad[3], quad[2]) >= L(quad[0], quad[3]) + L(quad[1], quad[2]); $('fw').value = wide ? s[1] : s[2]; $('fh').value = wide ? s[2] : s[1]; }
 async function begin(e) { const f = e.target.files[0]; e.target.value = ''; if (!f) return; $('hmsg').textContent = '写真を読み込んでいます…'; try { shot = await load(f, 4000); } catch { $('hmsg').textContent = 'この写真は読み込めませんでした。'; return; } $('hmsg').textContent = ''; const w = shot.width, h = shot.height; quad = [[.1, .1], [.9, .1], [.9, .9], [.1, .9]].map(([x, y]) => [x * w, y * h]); sized = false; $('fname').value = ''; $('smsg').textContent = 'ピース数と大きさは箱に書かれています。'; sizes(); page('setup'); corner(); }
-function corner() { const c = $('corner'), k = 1000 / shot.width; c.width = 1000; c.height = shot.height * k; const g = c.getContext('2d'); g.drawImage(shot, 0, 0, c.width, c.height); g.strokeStyle = '#ffd84d'; g.lineWidth = 5; g.beginPath(); quad.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); g.closePath(); g.stroke();
-  quad.forEach((p, i) => { g.beginPath(); g.arc(p[0] * k, p[1] * k, 30, 0, 7); g.fillStyle = i === grab ? 'rgba(255,216,77,.15)' : 'rgba(216,54,31,.55)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); });
-  if (grab >= 0) { const p = quad[grab], R = 170, X = p[0] * k < 500 ? 1000 - R - 16 : R + 16, Y = Math.min(c.height - R - 10, p[1] * k < c.height / 2 ? c.height - R - 16 : R + 16), z = R / 4 / k; g.save(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = '#000'; g.fill(); g.clip(); g.drawImage(shot, p[0] - z, p[1] - z, 2 * z, 2 * z, X - R, Y - R, 2 * R, 2 * R); g.lineWidth = 4; g.strokeStyle = '#ffd84d'; const a = q => { const o = quad[q]; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + (o[0] - p[0]) * R / z, Y + (o[1] - p[1]) * R / z); g.stroke(); }; a((grab + 1) % 4); a((grab + 3) % 4); g.restore(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); } }
+function corner() { const c = $('corner'), k = 1000 / shot.width; c.width = 1000; c.height = shot.height * k; const g = c.getContext('2d'); g.drawImage(shot, 0, 0, c.width, c.height); g.strokeStyle = '#ff2f7d'; g.lineWidth = 5; g.beginPath(); quad.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k)); g.closePath(); g.stroke();
+  quad.forEach((p, i) => { g.beginPath(); g.arc(p[0] * k, p[1] * k, 30, 0, 7); g.fillStyle = i === grab ? 'rgba(255,47,125,.15)' : 'rgba(217,45,107,.6)'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); });
+  if (grab >= 0) { const p = quad[grab], R = 170, X = p[0] * k < 500 ? 1000 - R - 16 : R + 16, Y = Math.min(c.height - R - 10, p[1] * k < c.height / 2 ? c.height - R - 16 : R + 16), z = R / 4 / k; g.save(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.fillStyle = '#000'; g.fill(); g.clip(); g.drawImage(shot, p[0] - z, p[1] - z, 2 * z, 2 * z, X - R, Y - R, 2 * R, 2 * R); g.lineWidth = 4; g.strokeStyle = '#ff2f7d'; const a = q => { const o = quad[q]; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + (o[0] - p[0]) * R / z, Y + (o[1] - p[1]) * R / z); g.stroke(); }; a((grab + 1) % 4); a((grab + 3) % 4); g.restore(); g.beginPath(); g.arc(X, Y, R, 0, 7); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke(); } }
 const at = e => { const b = $('corner').getBoundingClientRect(), k = shot.width / b.width; return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; }; let off = [0, 0];
 $('corner').onpointerdown = e => { const p = at(e), d = quad.map(q => Math.hypot(q[0] - p[0], q[1] - p[1])); grab = d.indexOf(Math.min(...d)); if (d[grab] > shot.width * .15) { grab = -1; return; } off = [quad[grab][0] - p[0], quad[grab][1] - p[1]]; try { $('corner').setPointerCapture(e.pointerId); } catch {} corner(); };
 $('corner').onpointermove = e => { if (grab < 0) return; const p = at(e); quad[grab] = [Math.max(0, Math.min(shot.width - 1, p[0] + off[0])), Math.max(0, Math.min(shot.height - 1, p[1] + off[1]))]; corner(); };
@@ -194,7 +212,7 @@ async function handle(files) {
     for (let i = 0; i < P.length && !halt; i++) { const p = P[i]; say(`${P.length}個中 ${i + 1}個目を照合しています…`);
       const r = await find(p, t => bar.style.width = (i + t) / P.length * 100 + '%'); if (my !== gen) return; if (halt) break; if (!r.length) { note = '照合できないピースがありました。'; continue; }
       const it = { id: Date.now().toString(36) + '-' + secret().slice(0, 8), ...await slim(p, r), pz: puz.id, edge: !!p.flats.length, no: items.reduce((m, x) => Math.max(m, x.no), 0) + 1, pick: 0, lv: Core.level(r), placed: false };
-      vg.font = `900 ${v.width / 24}px sans-serif`; vg.textAlign = 'center'; vg.textBaseline = 'middle'; const X = (p.x0 + p.W / 2) * vk, Y = (p.y0 + p.H / 2) * vk, R = v.width / 30; vg.fillStyle = '#d8361f'; vg.beginPath(); vg.arc(X, Y, R, 0, 7); vg.fill(); vg.fillStyle = '#fff'; vg.fillText(it.no, X, Y + 1);
+      vg.font = `900 ${v.width / 24}px sans-serif`; vg.textAlign = 'center'; vg.textBaseline = 'middle'; const X = (p.x0 + p.W / 2) * vk, Y = (p.y0 + p.H / 2) * vk, R = v.width / 30; vg.fillStyle = '#d92d6b'; vg.beginPath(); vg.arc(X, Y, R, 0, 7); vg.fill(); vg.fillStyle = '#fff'; vg.fillText(it.no, X, Y + 1);
       items.push(it); all.push(it); last.push(it); save(it); found++; if (!it.lv) weak++; sel = it.id; drawMap(); cards(); await new Promise(r => setTimeout(r)); } }
     say((halt ? '中止しました。' : '') + (found ? `${found}個の場所を表示しました。` + (weak ? `うち${weak}個は確信が低いので、ほかの候補も見比べてください。` : '') : '') + note);
   } catch (e) { if (my === gen) say('照合の途中で止まりました：' + e.message); }
@@ -208,12 +226,12 @@ const pose = (g, it, r, k, ox, oy) => { const t = r.deg * Math.PI / 180, c = Mat
 const stamp = (g, it, r, k, ox, oy) => { pose(g, it, r, k, ox, oy); g.drawImage(it.img, -it.w / 2, -it.h / 2); g.setTransform(1, 0, 0, 1, 0, 0); };
 function outline(g, it, r, k, ox, oy, col, t) { const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = g.canvas.height; const q = c.getContext('2d'); for (let a = 0; a < 16; a++) stamp(q, it, r, k, ox + t * Math.cos(a * Math.PI / 8), oy + t * Math.sin(a * Math.PI / 8)); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'destination-out'; stamp(q, it, r, k, ox, oy); g.drawImage(c, 0, 0); }
 function drawMap() {
-  const g = $('map').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ref, 0, 0, MW, MH); g.fillStyle = 'rgba(10,38,64,.5)'; g.fillRect(0, 0, MW, MH);
+  const g = $('map').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ref, 0, 0, MW, MH); g.fillStyle = 'rgba(255,240,245,.46)'; g.fillRect(0, 0, MW, MH);
   for (const it of items) if (it.placed) stamp(g, it, it.r[it.pick], 1, 0, 0);
   const s = items.find(i => i.id === sel), order = items.filter(i => !i.placed && i !== s); if (s) order.push(s);
-  for (const it of order) { const r = it.r[it.pick], on = it === s; stamp(g, it, r, 1, 0, 0); if (on) { outline(g, it, r, 1, 0, 0, '#ffd84d', 5); g.strokeStyle = '#ffd84d'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(r.x, 0); g.lineTo(r.x, MH); g.moveTo(0, r.y); g.lineTo(MW, r.y); g.stroke(); g.setLineDash([]); }
-    const R = on ? 34 : 24, y = r.y > 120 ? r.y - 62 : r.y + 62; g.fillStyle = '#d8361f'; g.beginPath(); g.arc(r.x, y, R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${R * 1.05}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.no, r.x, y + 1); }
-  $('prog').textContent = `はめたピース ${items.filter(i => i.placed).length} / ${puz.count}`;
+  for (const it of order) { const r = it.r[it.pick], on = it === s; stamp(g, it, r, 1, 0, 0); if (on) { outline(g, it, r, 1, 0, 0, '#ff2f7d', 5); g.strokeStyle = '#ff2f7d'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(r.x, 0); g.lineTo(r.x, MH); g.moveTo(0, r.y); g.lineTo(MW, r.y); g.stroke(); g.setLineDash([]); }
+    const R = on ? 34 : 24, y = r.y > 120 ? r.y - 62 : r.y + 62; g.fillStyle = '#d92d6b'; g.beginPath(); g.arc(r.x, y, R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${R * 1.05}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.no, r.x, y + 1); }
+  $('prog').textContent = `はめたピース ${items.filter(i => i.placed).length} / ${puz.count}`; $('gauge').firstChild.style.width = items.filter(i => i.placed).length / puz.count * 100 + '%';
 }
 $('map').onclick = e => { const b = e.target.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * MW, y = (e.clientY - b.top) / b.height * MH; let m = null, d = 80; for (const i of items) { const r = i.r[i.pick], q = Math.min(Math.hypot(r.x - x, r.y - y), Math.hypot(r.x - x, r.y + (r.y > 120 ? -62 : 62) - y)); if (q < d) { d = q; m = i; } } if (m) { sel = m.id; drawMap(); $('c' + m.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
 // ピース数の約数の組から、縦横比に最も近い列数と段数を選ぶ
@@ -224,7 +242,7 @@ function card(it) {
   const r = it.r[it.pick], d = el('article', 'card' + (it.placed ? ' done' : '')); d.id = 'c' + it.id; const t = el('div', 'top'); t.append(el('span', 'no', it.no), el('span', 'lv lv' + it.lv, it.placed ? 'はめた' : ['要確認（候補を見比べる）', '有力', 'ほぼ確実'][it.lv] + (it.edge ? '・端のピース' : '')), el('span', 'sub', `一致度 ${Math.round(r.score * 100)}`)); t.lastChild.style.margin = '0 0 0 auto';
   const [a, b] = where(r), pr = el('div', 'pair'), mk = cap => { const f = el('figure'), c = el('canvas'); c.width = c.height = 360; f.append(c, el('figcaption', '', cap)); pr.append(f); return c.getContext('2d'); };
   const k = 5.4, ox = r.x * k - 180, oy = r.y * k - 180, g1 = mk('この向きで置く'), g2 = mk('完成図のこの部分');
-  stamp(g1, it, r, k, ox, oy); const z = ref.width / MW, y2 = ref.height / MH; g2.drawImage(ref, (r.x - 180 / k) * z, (r.y - 180 / k) * y2, 360 / k * z, 360 / k * y2, 0, 0, 360, 360); outline(g2, it, r, k, ox, oy, '#ffd84d', 5);
+  stamp(g1, it, r, k, ox, oy); const z = ref.width / MW, y2 = ref.height / MH; g2.drawImage(ref, (r.x - 180 / k) * z, (r.y - 180 / k) * y2, 360 / k * z, 360 / k * y2, 0, 0, 360, 360); outline(g2, it, r, k, ox, oy, '#ff2f7d', 5);
   const row = el('div', 'row'), bt = (x, f, c) => { const q = el('button', c, x); q.onclick = f; row.append(q); return q; };
   if (it.r.length > 1 && !it.placed) it.r.forEach((_, i) => bt(`候補${i + 1}`, () => { it.pick = i; sel = it.id; save(it); up(it); }).setAttribute('aria-pressed', i === it.pick));
   bt('地図で見る', () => { sel = it.id; drawMap(); $('map').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
