@@ -22,15 +22,25 @@ canvas{display:block;max-width:100%}summary{font-weight:700;min-height:44px;disp
 <style>
 #home{padding:18px 0 44px}.hero{text-align:center;padding:14px 0 6px}.hero img{display:block;width:100%;max-width:460px;height:auto;margin:0 auto 10px}
 #home .cols{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
-#pz{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin-top:10px}#cont{margin-top:18px}
+#login{padding:18px 0 40px}#lform{max-width:460px;margin-inline:auto}#lform label{display:block;font-weight:700;margin-top:14px}#lform .note{font-size:14px;color:var(--soft);margin-top:12px}#lmsg:not(:empty){background:var(--lemon);border-radius:14px;padding:10px 14px;margin-top:14px}#who{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-weight:700}#who button,#finish{background:none;text-decoration:underline;font-size:14px;font-weight:500;min-height:44px;padding:4px 0}#past{margin-top:24px}
+#pz,.pzs{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));margin-top:10px}#cont{margin-top:18px}
 .pz{background:#fffdf8;border-radius:22px;overflow:hidden;box-shadow:0 3px 0 rgba(19,88,80,.13)}.pz .open{display:block;width:100%;padding:0;border-radius:0;background:none;text-align:left}.pz img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:var(--rose)}
 .pz b{display:block;font-size:19px;font-weight:900;padding:10px 16px 0;overflow-wrap:anywhere}.pz small{display:block;font-size:14px;color:var(--soft);padding:0 16px 4px}.pz .del{background:none;color:var(--soft);font-size:14px;font-weight:500;text-decoration:underline;min-height:44px;margin:0 0 6px;padding:4px 16px}
 #hmsg:not(:empty){background:var(--lemon);border-radius:16px;padding:10px 14px;margin-top:14px}
 </style>
-<main id="home"><div class="wrap">
+<main id="login" hidden><div class="wrap"><div class="hero"><h1><img src="ui/logo.svg" width="828" height="178" alt="パズルどこ？"></h1><p>ピースを撮ると、入る場所がわかります。</p></div>
+<form id="lform" class="box"><h2 id="lhead">名前と番号を入れてください</h2><p>パズルの記録がアカウントに残り、どのスマホからでも続きができます。</p>
+<label>名前（12文字まで）<input class="in" id="uname" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="例：はなこ"></label>
+<label>4桁の番号<input class="in" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="数字4つ"></label>
+<p id="lmsg" role="status"></p>
+<button class="p" name="go" value="login">ログイン</button><button class="o" type="button" id="signup">はじめての人はこちらで登録</button>
+<p class="note">番号を忘れると、自分では元に戻せません。銀行などと同じ番号は使わないでください。</p></form></div></main>
+<main id="home" hidden><div class="wrap">
 <div class="hero"><h1><img src="ui/logo.svg" width="828" height="178" alt="パズルどこ？"></h1><p>ピースを撮ると、入る場所がわかります。</p></div>
 <p id="hmsg" role="status"></p>
-<section id="cont" hidden><h2>つづきから</h2><div id="pz"></div></section>
+<p id="who"><span id="whoname"></span><button id="logout">ログアウト</button></p>
+<section id="cont"><h2>進めているパズル</h2><div id="pz"></div><p id="none" hidden>まだありません。下の「新しいパズルを始める」から作れます。</p></section>
+<section id="past" hidden><h2>完成したパズル</h2><div id="pz2" class="pzs"></div></section>
 <div class="cols">
 <section class="box"><h2>新しいパズルを始める</h2><p>はじめに、箱などにある完成図の写真を用意します。</p>
 <label class="btn im"><img src="ui/01-start-with-camera.png" width="380" height="56" alt="写真を撮って新しく始める"><input type="file" id="newCam" accept="image/*" capture="environment"></label>
@@ -56,14 +66,14 @@ canvas{display:block;max-width:100%}summary{font-weight:700;min-height:44px;disp
 <div class="two"><button class="p" id="make">このパズルを始める</button><button class="o" id="cancel">やめる</button></div></div></main>
 <div id="play" hidden>
 <style>
-header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;min-height:44px}#prog{font-weight:700;color:var(--soft)}#gauge{height:12px;background:#fff;border-radius:9px;overflow:hidden;margin-top:4px}#gauge i{display:block;height:100%;width:0;background:#f2714a;border-radius:9px;transition:width .4s}
+header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;min-height:44px}#prog{font-weight:700;color:var(--soft)}#saved{font-size:14px;color:var(--soft)}#gauge{height:12px;background:#fff;border-radius:9px;overflow:hidden;margin-top:4px}#gauge i{display:block;height:100%;width:0;background:#f2714a;border-radius:9px;transition:width .4s}
 #map{width:100%;background:#fffdf8;border-radius:18px;box-shadow:0 3px 0 rgba(19,88,80,.13);cursor:crosshair}
 #tip{display:flex;gap:8px;align-items:start;background:var(--mint);border-radius:18px;padding:12px 6px 12px 16px;margin-bottom:12px}#tip p{flex:1}#tip button{background:none;min-height:44px;padding:0 12px}
 .take{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto 8px;max-width:380px}.take .full{grid-column:1/-1}#again[aria-disabled=true]{opacity:.4;pointer-events:none}.take[aria-disabled=true]{opacity:.5;pointer-events:none}
 #msg{min-height:26px;font-weight:700;margin:6px 0}#bar{height:10px;background:#fff;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#f2714a;transition:width .2s}
 #undoOnly{background:none;text-decoration:underline;padding:4px 0;min-height:44px}#stop{width:100%;margin:6px 0}
 </style>
-<div class="wrap"><header><button id="back">← もどる</button><h1 id="title"></h1><p id="prog"></p><div id="gauge"><i></i></div></header>
+<div class="wrap"><header><button id="back">← もどる</button><h1 id="title"></h1><p id="prog"></p><p id="saved" role="status"></p><div id="gauge"><i></i></div></header>
 <div id="tip" role="status" hidden><p id="tiptext"></p><button id="tipx" aria-label="閉じる">✕</button></div></div>
 <div class="wrap"><canvas id="map" width="1500" height="1000" role="img" aria-label="完成図。見つけたピースの位置を番号で表示"></canvas></div>
 <div class="wrap">
@@ -86,7 +96,7 @@ header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;
 </style>
 <div id="shot" hidden><div class="wrap"><canvas id="photo"></canvas></div></div>
 <section id="list"><div class="wrap"><h2><img src="ui/07-found-piece.png" width="380" height="56" alt="見つけたピース"></h2><p id="lh"></p><div class="grid" id="cards"></div><p id="empty">まだありません。ピースを絵の面を上にして並べ、「ピースを撮る」を押してください。</p></div></section>
-<div class="wrap"><section id="share" class="box" style="margin-top:20px"><h2>友だちといっしょに進める</h2><p id="shmsg" role="status"></p><input id="url" readonly hidden><div class="b"><button id="doShare" class="p wide">友だちをさそう</button><a id="line" class="btn wide" target="_blank" rel="noopener" hidden>LINEでさそう</a><button id="copy" class="im" data-half hidden><img src="ui/06-copy-link.png" width="180" height="56" alt="リンクをコピー"></button><button id="send" class="o" hidden>ほかの方法で送る</button></div></section></div>
+<div class="wrap"><section id="share" class="box" style="margin-top:20px"><h2>友だちといっしょに進める</h2><p id="shmsg" role="status"></p><input id="url" readonly hidden><div class="b"><button id="doShare" class="p wide">もう一度保存する</button><a id="line" class="btn wide" target="_blank" rel="noopener" hidden>LINEでさそう</a><button id="copy" class="im" data-half hidden><img src="ui/06-copy-link.png" width="180" height="56" alt="リンクをコピー"></button><button id="send" class="o" hidden>ほかの方法で送る</button></div><button id="finish"></button></section></div>
 <section class="tips"><div class="wrap"><details class="box"><summary>うまく見つけるための撮り方</summary><ul><li>無地で濃い色の上に置く</li><li>ピース同士を1cm以上離す。1枚に10個くらいまでなら一度に調べられます</li><li>真上から撮り、写真の端にピースがかからないようにする</li><li>照明が映り込んで白く光らない場所で撮る</li><li>黄色い線がピースの形とずれていたら、「やり直し」を押して撮り直す</li></ul></details></div></section>
 </div>
 <script src="config.js"></script><script src="core.js"></script>
@@ -103,22 +113,25 @@ const store = it => { const { img, ...o } = it; return tx('readwrite', s => s.pu
 const save = it => { it.dirty = (it.dirty || 0) + 1; const r = store(it); kick(); return r; }; // dirty: まだ共有先へ送っていない変更の数
 const saveP = p => { const { src, ...o } = p; return tx('readwrite', s => s.put(o), 'puzzles'); };
 // --- 共有（Supabase） ---
-const rpc = async (fn, a) => { const r = await fetch(`${CONFIG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: CONFIG.key, 'content-type': 'application/json' }, body: JSON.stringify(a) }); if (!r.ok) { const e = await r.json().catch(() => ({})); throw Error({ too_many: '本日の共有数の上限に達しました', full: '記録の上限に達しました' }[e.message] || `通信エラー ${r.status}`); } return r.status === 204 ? null : r.json(); };
+const rpc = async (fn, a) => { const r = await fetch(`${CONFIG.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: CONFIG.key, 'content-type': 'application/json' }, body: JSON.stringify(a) }); if (!r.ok) { const e = await r.json().catch(() => ({})); throw Error({ too_many: '本日の共有数の上限に達しました', full: '記録の上限に達しました', login: 'もう一度ログインしてください' }[e.message] || `通信エラー ${r.status}`); } return r.status === 204 ? null : r.json(); };
 const secret = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18)))).replace(/\+/g, '-').replace(/\//g, '_');
 const b64 = b => new Promise((ok, ng) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = ng; f.readAsDataURL(b); });
 const unb64 = (s, type) => new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))], { type });
 const invite = p => `${location.origin}${location.pathname}#j-${p.code}`;
 let syncing = null, again = false, timer;
+let acct = null; try { acct = JSON.parse(localStorage.getItem('puzzle-doko-account')); } catch {}
+const setAcct = a => { acct = a; try { a ? localStorage.setItem('puzzle-doko-account', JSON.stringify(a)) : localStorage.removeItem('puzzle-doko-account'); } catch {} };
+const saved = t => $('saved').textContent = t;
 const kick = () => { if (puz?.code) { clearTimeout(timer); timer = setTimeout(sync, 250); } };
 const pic = u => new Promise((ok, ng) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; });
 const okItem = d => d && typeof d.png === 'string' && d.png.startsWith('data:image/png;base64,') && d.w > 0 && d.h > 0 && Array.isArray(d.r) && d.r.length && d.r.length <= 3 && d.r.every(v => ['score', 'scale', 'deg', 'as', 'sh', 'x', 'y'].every(k => Number.isFinite(v[k])));
-async function sync() {
-  const p = puz; if (!p?.code) return; if (syncing) { again = true; return syncing; }
+async function sync(p = puz) {
+  if (!p?.code) return; if (syncing) { if (p === puz) again = true; return syncing; }
   return syncing = (async () => { try { let more = true;
     while (more) {
       const send = all.filter(i => i.pz === p.id && i.dirty).slice(0, 20), mark = send.map(i => i.dirty);
       const r = await rpc('puzzle_sync', { p_code: p.code, p_since: p.rev || 0, p_items: send.map(i => i.gone ? { id: i.id, deleted: true } : { id: i.id, no: i.no, pick: i.pick, placed: i.placed, ...(i.sent ? {} : { data: { w: i.w, h: i.h, png: i.png, r: i.r, lv: i.lv, edge: i.edge } }) }) });
-      if (!r) { p.lost = true; delete p.code; await saveP(p); if (puz === p) share('この共有は、作った人が終了しました。記録はこの端末に残っています。'); return; }
+      if (!r) { if (p.mine && p.member) { await forget(p); if (puz === p) { home(); $('hmsg').textContent = `「${p.name}」は、別の端末で削除されました。`; } return; } await detach(p); if (puz === p) { share(); saved('作った人がこのパズルを削除しました。あなたの記録として保存し直します。'); } setTimeout(refresh, 500); return; }
       send.forEach((i, k) => { i.sent = true; if (i.dirty === mark[k]) i.dirty = 0; if (i.gone && !i.dirty) { all = all.filter(x => x !== i); tx('readwrite', s => s.delete(i.id)); } else store(i); });
       let ch = false;
       for (const n of r.items) { const id = n.id, o = all.find(i => i.pz === p.id && i.id === id);
@@ -126,35 +139,69 @@ async function sync() {
         if (o) { if (o.dirty || o.gone) { o.no = n.no; continue; } if (o.no !== n.no || o.pick !== n.pick || o.placed !== n.placed) { o.no = n.no; o.pick = Math.min(n.pick, o.r.length - 1); o.placed = n.placed; store(o); ch = true; } }
         else if (okItem(n.data)) { const d = n.data, it = { id, pz: p.id, no: n.no, pick: Math.min(n.pick, d.r.length - 1), placed: n.placed, w: d.w, h: d.h, png: d.png, r: d.r, lv: [0, 1, 2].includes(d.lv) ? d.lv : 0, edge: !!d.edge, sent: true, dirty: 0 }; try { it.img = await pic(it.png); } catch { continue; } if (all.some(i => i.id === id && i.pz === p.id)) continue; all.push(it); if (puz === p) items.push(it); store(it); ch = true; } }
       p.rev = r.rev; saveP(p); more = r.more || all.some(i => i.pz === p.id && i.dirty); if (ch && puz === p && ref) { drawMap(); cards(); redo(!!last.length && !busy); } }
-    if (puz === p) share(); } catch (e) { if (puz === p) share(navigator.onLine === false ? '通信できません。記録はこの端末に残り、つながったときに共有されます。' : `共有を更新できませんでした（${e.message}）。自動でやり直します。`); }
+    if (puz === p) saved('記録はすべて保存されています。'); } catch (e) { if (puz === p) saved(navigator.onLine === false ? '通信できません。つながったときに自動で保存します。' : `保存できませんでした（${e.message}）。自動でやり直します。`); }
   finally { syncing = null; if (again) { again = false; kick(); } } })();
 }
-setInterval(() => { if (!document.hidden) sync(); }, 5000); addEventListener('online', () => sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+setInterval(() => { if (!document.hidden) puz && !puz.code ? upload(puz).catch(() => {}) : sync(); }, 5000); addEventListener('online', () => sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 const shareText = p => `パズル「${p.name}」をいっしょに進めよう！リンクを開くと参加できます。`;
-function share(t) { const c = !!puz?.code; $('shmsg').textContent = t || (c ? '共有中です。リンクを送った相手も、このパズルを見たり、はめたピースを記録したりできます。' : 'リンクを送ると、同じパズルの進み具合をいっしょに見られます。'); $('copy').hidden = $('line').hidden = !c; $('send').hidden = !c || !navigator.share; $('doShare').hidden = c; if (c) { $('url').value = invite(puz); $('line').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(puz) + '\n' + invite(puz)); mark(puz); } }
+function share(t) { const c = !!puz?.code; $('shmsg').textContent = t || (c ? (puz.people > 1 ? `${puz.people}人で進めています。` : '') + 'リンクを送った相手も、このパズルを見たり、はめたピースを記録したりできます。' : 'まだ保存できていません。通信できるときに自動で保存します。'); $('finish').hidden = !c; $('finish').textContent = puz?.finished ? '進めているパズルに戻す' : 'このパズルを完成にする'; $('copy').hidden = $('line').hidden = !c; $('send').hidden = !c || !navigator.share; $('doShare').hidden = c; if (c) { $('url').value = invite(puz); $('line').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(puz) + '\n' + invite(puz)); mark(puz); } }
 // iPhoneでは、共有パズルを開いたページをホーム画面に追加すると、そのパズルに直接入れるようにする
 const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, mani = $('mani');
 function mark(p) { if (app) return; const on = ios && p?.code; history.replaceState(null, '', location.pathname + (on ? '#j-' + p.code : '')); if (on) mani.remove(); else if (!mani.isConnected) document.head.append(mani); }
 const tip = t => { $('tiptext').textContent = t; $('tip').hidden = !t; }; $('tipx').onclick = () => tip('');
-$('doShare').onclick = async () => { const p = puz; $('doShare').disabled = true; share('共有の準備をしています…'); try { const code = secret(), own = secret(); await rpc('puzzle_create', { p_code: code, p_owner: own, p_name: p.name, p_pieces: p.count, p_w: p.w, p_h: p.h, p_image: await b64(p.blob) }); p.code = code; p.own = own; p.rev = 0; delete p.lost; for (const i of all) if (i.pz === p.id) { i.sent = false; i.dirty = 1; } await saveP(p); if (puz === p) share(); await sync(); } catch (e) { if (puz === p) share('共有を始められませんでした：' + e.message); } $('doShare').disabled = false; };
+// 共有先とのつながりを外し、自分の新しいパズルとして保存し直せる状態にする
+async function detach(p) { delete p.code; delete p.own; delete p.member; p.rev = 0; p.mine = true; for (const i of all) if (i.pz === p.id) { i.sent = false; i.dirty = 1; await store(i); } await saveP(p); }
+const ups = new Map(); // 二重に保存しないための控え
+function upload(p) { if (!acct) return Promise.resolve(); if (!ups.has(p)) ups.set(p, (async () => { const code = secret(), own = secret(); await rpc('puzzle_create', { p_code: code, p_owner: own, p_name: p.name, p_pieces: p.count, p_w: p.w, p_h: p.h, p_image: await b64(p.blob) }); p.code = code; p.own = own; p.rev = 0; p.mine = true; for (const i of all) if (i.pz === p.id) { i.sent = false; i.dirty = 1; } await saveP(p); await member(p); if (puz === p) share(); while (syncing) await syncing; await sync(p); })().finally(() => ups.delete(p))); return ups.get(p); }
+async function member(p) { const ok = await rpc('puzzle_join', { p_token: acct.token, p_code: p.code, p_owner: p.own || null }); if (ok) { p.member = true; await saveP(p); } else await detach(p); return ok; }
+const forget = async p => { await tx('readwrite', s => s.delete(p.id), 'puzzles'); for (const i of all.filter(i => i.pz === p.id)) await tx('readwrite', s => s.delete(i.id)); all = all.filter(i => i.pz !== p.id); puzzles = puzzles.filter(q => q !== p); };
+// アカウントの一覧と、この端末の一覧をそろえる
+let fresh = null;
+function refresh() { return fresh ||= (async () => { const a = acct; try {
+    if (!a) return; const mine = await rpc('puzzle_mine', { p_token: a.token }); if (acct !== a) return; if (!mine) { setAcct(null); if (!puz) login('もう一度ログインしてください。記録は消えていません。'); return; }
+    for (const p of [...puzzles]) { if (acct !== a) return; const m = mine.find(m => m.code === p.code);
+      if (m) { p.member = true; continue; }
+      if (p.code && p.member && !all.some(i => i.pz === p.id && i.dirty)) { if (p.mine || await rpc('puzzle_open', { p_code: p.code })) { if (puz !== p) await forget(p); continue; } await detach(p); } // 別の端末で外した
+      if (p.code && !await member(p) || !p.code) await upload(p); else { while (syncing) await syncing; await sync(p); } }
+    const now = await rpc('puzzle_mine', { p_token: a.token }) || []; if (acct !== a) return;
+    for (const m of now) { let p = puzzles.find(p => p.code === m.code);
+      if (!p) { const r = await rpc('puzzle_open', { p_code: m.code }); if (acct !== a) return; if (!r || puzzles.some(p => p.code === m.code)) continue; p = { id: 'p' + Date.now() + secret().slice(0, 4), name: m.name, count: m.count, w: m.w, h: m.h, blob: unb64(r.image, 'image/jpeg'), code: m.code, rev: 0 }; puzzles.push(p); }
+      Object.assign(p, { member: true, mine: m.mine, people: m.people, placed: m.placed, made: Date.parse(m.created), at: Date.parse(m.updated), finished: m.finished }); await saveP(p); if (!puz) list(); else if (puz === p) share(); }
+    if (!puz) $('hmsg').textContent = '';
+  } catch (e) { if (!puz) $('hmsg').textContent = navigator.onLine === false ? '通信できません。この端末にある記録だけを表示しています。' : '最新の一覧を読み込めませんでした（' + e.message + '）。'; } finally { fresh = null; if (!puz && !$('home').hidden) list(); } })(); }
+let pending = '';
+function login(t = '') { page('login'); $('lmsg').textContent = t; $('lhead').textContent = pending ? '参加する前に、名前と番号を入れてください' : '名前と番号を入れてください'; }
+const LERR = { bad_name: '名前は1〜12文字で入れてください。', bad_pin: '番号は数字4つで入れてください。', taken: 'この名前はもう使われています。別の名前にしてください。自分で登録した名前なら「ログイン」を押してください。', no_user: 'この名前は登録されていません。はじめての人は、下のボタンで登録してください。', wrong: '番号が違います。5回続けて間違えると、しばらくログインできなくなります。', too_many: '今日の登録数の上限に達しました。明日もう一度お試しください。' };
+async function enter(fn) { const n = $('uname').value.trim(), pin = $('pin').value.normalize('NFKC'); if (!n) return $('lmsg').textContent = LERR.bad_name; if (!/^\d{4}$/.test(pin)) return $('lmsg').textContent = LERR.bad_pin; const b = document.querySelectorAll('#lform button'); b.forEach(x => x.disabled = true); $('lmsg').textContent = '確認しています…';
+  try { const r = await rpc(fn, { p_name: n, p_pin: pin }); if (r.error) $('lmsg').textContent = r.error === 'locked' ? `番号の間違いが続いたため、あと約${r.minutes}分ログインできません。` : LERR[r.error] || 'ログインできませんでした。'; else { $('pin').value = ''; $('lmsg').textContent = ''; setAcct({ token: r.token, name: r.name }); const s = pending; pending = ''; home(); if (s) join(s); } } catch (e) { $('lmsg').textContent = 'つながりませんでした：' + e.message; } b.forEach(x => x.disabled = false); }
+$('lform').onsubmit = e => { e.preventDefault(); enter('puzzle_login'); }; $('signup').onclick = () => enter('puzzle_signup');
+$('logout').onclick = async () => { const b = $('logout'); b.disabled = true; try { await fresh; await refresh(); if (puzzles.some(p => !p.code) || all.some(i => i.dirty)) throw Error(); await rpc('puzzle_logout', { p_token: acct.token }); } catch { $('hmsg').textContent = 'まだ保存できていない記録があるため、ログアウトできません。通信できる場所でもう一度押してください。'; b.disabled = false; return; }
+  for (const p of [...puzzles]) await forget(p); setAcct(null); b.disabled = false; login('ログアウトしました。'); };
+$('doShare').onclick = async () => { $('doShare').disabled = true; try { await upload(puz); } catch (e) { share('保存できませんでした：' + e.message); } $('doShare').disabled = false; };
+$('finish').onclick = async () => { const p = puz, on = !p.finished; $('finish').disabled = true; try { if (!await rpc('puzzle_finish', { p_token: acct.token, p_code: p.code, p_done: on })) throw Error('保存先が見つかりません'); p.finished = on ? new Date().toISOString() : null; await saveP(p); if (puz === p) { share(); tip(on ? '「完成したパズル」に移しました。いつでも見返せます。' : '「進めているパズル」に戻しました。'); $('tip').scrollIntoView({ block: 'center' }); } } catch (e) { saved('変更できませんでした：' + e.message); } $('finish').disabled = false; };
 $('copy').onclick = async () => { try { await navigator.clipboard.writeText(invite(puz)); share('リンクをコピーしました。友だちに送ってください。'); } catch { $('url').hidden = false; $('url').className = 'in'; $('url').select(); share('下のリンクを長押ししてコピーしてください。'); } };
 $('send').onclick = () => navigator.share({ title: puz.name, text: shareText(puz), url: invite(puz) }).catch(() => {});
 async function join(s) { const m = /#j-([A-Za-z0-9_-]{22,64})/.exec(s) || /^([A-Za-z0-9_-]{22,64})$/.exec(s.trim()); if (!m) { $('hmsg').textContent = '招待リンクが見つかりませんでした。届いたリンクをコピーしてから、もう一度試してください。'; scrollTo(0, 0); return; }
+  if (!acct) { pending = s; return login(); }
   let p = puzzles.find(q => q.code === m[1]); if (p) { $('hmsg').textContent = ''; return start(p); } $('hmsg').textContent = '共有パズルを読み込んでいます…';
-  try { const r = await rpc('puzzle_open', { p_code: m[1] }); if (!r) { $('hmsg').textContent = 'この招待リンクは使えません。共有が終了したか、リンクが途中で切れています。'; return; } p = { id: 'p' + Date.now(), name: r.name, count: r.count, w: r.w, h: r.h, blob: unb64(r.image, 'image/jpeg'), at: Date.now(), code: m[1], rev: 0 }; puzzles.unshift(p); await saveP(p); $('hmsg').textContent = ''; $('link').value = ''; start(p); tip(`「${p.name}」に参加しました。「ピースを撮る」を押すと、入る場所がわかります。` + (ios && !app ? '次からすぐ開けるように、Safariの共有ボタンから「ホーム画面に追加」もしておくと便利です。' : '')); } catch (e) { $('hmsg').textContent = '読み込めませんでした：' + e.message; } }
+  try { const r = await rpc('puzzle_open', { p_code: m[1] }); if (!r) { $('hmsg').textContent = 'この招待リンクは使えません。共有が終了したか、リンクが途中で切れています。'; return; } p = puzzles.find(q => q.code === m[1]); if (p) return start(p); p = { id: 'p' + Date.now(), name: r.name, count: r.count, w: r.w, h: r.h, blob: unb64(r.image, 'image/jpeg'), at: Date.now(), code: m[1], rev: 0 }; puzzles.unshift(p); await saveP(p); member(p).catch(() => {}); $('hmsg').textContent = ''; $('link').value = ''; start(p); tip(`「${p.name}」に参加しました。「ピースを撮る」を押すと、入る場所がわかります。` + (ios && !app ? '次からすぐ開けるように、Safariの共有ボタンから「ホーム画面に追加」もしておくと便利です。' : '')); } catch (e) { $('hmsg').textContent = '読み込めませんでした：' + e.message; } }
 $('paste').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch { $('pmsg').textContent = '読み取れませんでした。下の欄を長押しして、リンクをペーストしてください。'; $('hand').open = true; return; } join(t); };
 $('join').onsubmit = e => { e.preventDefault(); join($('link').value); };
 addEventListener('hashchange', () => { if (location.hash.startsWith('#j-')) { const s = location.hash; join(s); } });
 // --- 計算係 ---
 const ask = (w, fn, a) => new Promise((ok, ng) => { const id = ++seq; wait.set(id, [ok, ng]); w.postMessage({ id, fn, a }); });
-const page = n => { for (const i of ['home', 'setup', 'play']) $(i).hidden = i !== n; scrollTo(0, 0); };
-async function boot() { db = await openDb(); all = (await tx('readonly', s => s.getAll())) || []; const p = (await tx('readonly', s => s.getAll(), 'puzzles')) || []; puzzles = p.sort((a, b) => b.at - a.at); navigator.storage?.persist?.().catch(() => {}); if (!db) $('hmsg').textContent = 'この開き方では記録を保存できません。通常のブラウザ画面で開いてください。'; const s = location.hash; home(); if (s.startsWith('#j-')) join(s); }
-function home() { gen++; for (const w of workers) w.terminate(); workers = []; wait.clear(); puz = null; ref = null; page('home'); $('cont').hidden = !puzzles.length; mark(null);
-  $('pz').replaceChildren(...puzzles.map(p => { const d = el('div', 'pz'), o = el('button', 'open'), im = el('img'); im.alt = ''; im.src = (p.src ||= URL.createObjectURL(p.blob)); o.append(im, el('b', '', p.name), el('small', '', `はめたピース ${all.filter(i => i.pz === p.id && i.placed && !i.gone).length} / ${p.count}${p.code ? '・友だちと共有中' : ''}`)); o.onclick = () => start(p); d.append(o);
-    { const x = el('button', 'del', p.code && !p.own ? '一覧から外す' : '削除'); x.onclick = async () => { if (x.dataset.sure) { if (p.code && p.own) try { x.disabled = true; await rpc('puzzle_delete', { p_code: p.code, p_owner: p.own }); } catch (e) { x.disabled = false; x.textContent = '通信できず削除できませんでした。もう一度押す'; return; } await tx('readwrite', s => s.delete(p.id), 'puzzles'); for (const i of all.filter(i => i.pz === p.id)) await tx('readwrite', s => s.delete(i.id)); all = all.filter(i => i.pz !== p.id); puzzles = puzzles.filter(q => q !== p); home(); } else { x.dataset.sure = 1; x.textContent = p.code ? p.own ? '全員の記録が消えます。もう一度押すと削除' : 'この端末から外します。もう一度押す（共有は続きます）' : '記録もすべて消えます。もう一度押すと削除'; } }; d.append(x); }
-    return d; })); }
+const page = n => { for (const i of ['login', 'home', 'setup', 'play']) $(i).hidden = i !== n; scrollTo(0, 0); };
+async function boot() { db = await openDb(); all = (await tx('readonly', s => s.getAll())) || []; const p = (await tx('readonly', s => s.getAll(), 'puzzles')) || []; puzzles = p.sort((a, b) => b.at - a.at); navigator.storage?.persist?.().catch(() => {}); if (!db) $('hmsg').textContent = 'この開き方では記録を保存できません。通常のブラウザ画面で開いてください。'; const s = location.hash; if (!acct) { if (s.startsWith('#j-')) pending = s; login(all.length || puzzles.length ? 'この端末にパズルの記録があります。登録すると、アカウントに引き継がれます。' : ''); return; } home(); if (s.startsWith('#j-')) join(s); }
+function home() { gen++; for (const w of workers) w.terminate(); workers = []; wait.clear(); puz = null; ref = null; page('home'); mark(null); $('whoname').textContent = acct.name + ' さん'; list(); refresh(); }
+const day = t => { const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
+function list() { const a = [...puzzles].sort((x, y) => y.at - x.at), now = a.filter(p => !p.finished), past = a.filter(p => p.finished); $('none').hidden = !!now.length; $('past').hidden = !past.length; $('pz').replaceChildren(...now.map(tile)); $('pz2').replaceChildren(...past.map(tile)); }
+function tile(p) { const d = el('div', 'pz'), o = el('button', 'open'), im = el('img'), has = all.filter(i => i.pz === p.id), n = has.some(i => i.dirty) || p.placed == null ? has.filter(i => i.placed && !i.gone).length : p.placed; im.alt = ''; im.src = (p.src ||= URL.createObjectURL(p.blob));
+  o.append(im, el('b', '', p.name), el('small', '', `はめたピース ${n} / ${p.count}${p.people > 1 ? `・${p.people}人で共有` : ''}`), el('small', '', `${day(p.made || p.at)} 開始${p.finished ? `・${day(p.finished)} 完成` : ''}${p.code ? '' : '・まだ保存されていません'}`)); o.onclick = () => start(p);
+  const own = !p.code || p.mine, x = el('button', 'del', own ? '削除' : '一覧から外す'); x.onclick = async () => { if (!x.dataset.sure) { x.dataset.sure = 1; x.textContent = own ? (p.people > 1 ? '全員の記録が消えます。' : '記録もすべて消えます。') + 'もう一度押すと削除' : '自分の一覧から外します。もう一度押す'; return; }
+    x.disabled = true; try { await fresh; if (p.code) await rpc('puzzle_remove', { p_token: acct.token, p_code: p.code, p_all: !!own }); } catch { x.disabled = false; x.textContent = '通信できず、できませんでした。もう一度押す'; return; } await forget(p); list(); };
+  d.append(o, x); return d; }
 async function start(p) {
-  const my = ++gen; puz = p; page('play'); tip(''); $('title').textContent = p.name; $('take').setAttribute('aria-disabled', 'true'); redo(false); $('shot').hidden = $('bar').hidden = $('stop').hidden = true; say('準備しています…'); last = []; sel = null; busy = false; items = [];
+  const my = ++gen; puz = p; page('play'); tip(''); $('title').textContent = p.name; $('take').setAttribute('aria-disabled', 'true'); redo(false); $('shot').hidden = $('bar').hidden = $('stop').hidden = true; say('準備しています…'); saved(''); last = []; sel = null; busy = false; items = [];
   try {
     share(); const im = await createImageBitmap(p.blob); if (my !== gen) return; ref = im;
     Core.setup(p.count, p.w / p.h); [MW, MH] = Core.HI; PAD = Math.round(Math.max(44, Math.max(MW, MH) * .045)); $('map').width = MW + 2 * PAD; $('map').height = MH + 2 * PAD; items = all.filter(i => i.pz === p.id && !i.gone).sort((a, b) => a.no - b.no);
@@ -185,8 +232,8 @@ $('make').onclick = async () => {
   const n = Math.round(+$('fcount').value), w = +$('fw').value, h = +$('fh').value, m = t => $('smsg').textContent = t; if (!(n >= 48 && n <= 3000)) return m('ピース数は48〜3000で入力してください。'); if (!(w >= 5 && h >= 5 && w <= 200 && h <= 200 && w / h < 3 && h / w < 3)) return m('横と縦の長さを確認してください。');
   const s = quad.map((p, i) => { const a = quad[(i + 1) % 4], b = quad[(i + 2) % 4]; return (a[0] - p[0]) * (b[1] - a[1]) - (a[1] - p[1]) * (b[0] - a[0]); }); if (s.some(v => v <= 0)) return m('四隅の並びが正しくありません。線が交差しないように直してください。');
   $('make').disabled = true; m('完成図を整えています…'); await new Promise(r => setTimeout(r, 50));
-  try { Core.setup(n, w / h); const k = Math.min(2, 3200 / Math.max(...Core.HI)), W = Math.round(Core.HI[0] * k), H = Math.round(Core.HI[1] * k), px = shot.getContext('2d').getImageData(0, 0, shot.width, shot.height).data, c = await toImg(Core.warp(px, shot.width, shot.height, quad, W, H), W, H), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), p = { id: 'p' + Date.now(), name: $('fname').value.trim() || `${n}ピースのパズル`, count: n, w, h, blob, at: Date.now() };
-    const ok = await saveP(p); puzzles.unshift(p); shot = null; await start(p); if (!ok) say('このブラウザには保存できませんでした。閉じると、この完成図と記録は消えます。'); } catch (e) { m('完成図を作れませんでした：' + e.message); }
+  try { Core.setup(n, w / h); const k = Math.min(2, 3200 / Math.max(...Core.HI)), W = Math.round(Core.HI[0] * k), H = Math.round(Core.HI[1] * k), px = shot.getContext('2d').getImageData(0, 0, shot.width, shot.height).data, c = await toImg(Core.warp(px, shot.width, shot.height, quad, W, H), W, H), blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9)), p = { id: 'p' + Date.now(), name: $('fname').value.trim() || `${n}ピースのパズル`, count: n, w, h, blob, at: Date.now(), mine: true };
+    const ok = await saveP(p); puzzles.unshift(p); shot = null; upload(p).catch(() => {}); await start(p); if (!ok) say('この端末には控えを保存できませんでした。通信できる場所でお使いください。'); } catch (e) { m('完成図を作れませんでした：' + e.message); }
   $('make').disabled = false; };
 const toImg = async (px, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0); return c; };
 // 保存と共有のため、切り抜きを長辺150画素のPNGにする。倍率は縮めた分だけ直す
@@ -235,7 +282,7 @@ function drawMap() {
   const s = items.find(i => i.id === sel), order = items.filter(i => !i.placed && i !== s); if (s) order.push(s);
   for (const it of order) { const r = it.r[it.pick], on = it === s, x = r.x + P, y = r.y + P; stamp(g, it, r, 1, -P, -P); if (on) { outline(g, it, r, 1, -P, -P, '#0a8f83', 5); g.strokeStyle = '#0a8f83'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x, P); g.lineTo(x, P + MH); g.moveTo(P, y); g.lineTo(P + MW, y); g.stroke(); g.setLineDash([]); }
     const R = on ? 34 : 24, v = r.y > 120 ? y - 62 : y + 62; g.fillStyle = '#c8451f'; g.beginPath(); g.arc(x, v, R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${R * 1.05}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.no, x, v + 1); }
-  $('prog').textContent = `はめたピース ${items.filter(i => i.placed).length} / ${puz.count}`; $('gauge').firstChild.style.width = items.filter(i => i.placed).length / puz.count * 100 + '%';
+  $('prog').textContent = `はめたピース ${items.filter(i => i.placed).length} / ${puz.count}`; puz.placed = items.filter(i => i.placed).length; $('gauge').firstChild.style.width = items.filter(i => i.placed).length / puz.count * 100 + '%';
 }
 $('map').onclick = e => { const b = e.target.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * (MW + 2 * PAD) - PAD, y = (e.clientY - b.top) / b.height * (MH + 2 * PAD) - PAD; let m = null, d = 80; for (const i of items) { const r = i.r[i.pick], q = Math.min(Math.hypot(r.x - x, r.y - y), Math.hypot(r.x - x, r.y + (r.y > 120 ? -62 : 62) - y)); if (q < d) { d = q; m = i; } } if (m) { sel = m.id; drawMap(); $('c' + m.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
 // ピース数の約数の組から、縦横比に最も近い列数と段数を選ぶ
