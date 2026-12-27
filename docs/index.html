@@ -57,7 +57,7 @@ canvas{display:block;max-width:100%}summary{font-weight:700;min-height:44px;disp
 <div id="play" hidden>
 <style>
 header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;min-height:44px}#prog{font-weight:700;color:var(--soft)}#gauge{height:12px;background:#fff;border-radius:9px;overflow:hidden;margin-top:4px}#gauge i{display:block;height:100%;width:0;background:#f2714a;border-radius:9px;transition:width .4s}
-#map{width:100%;background:var(--rose);cursor:crosshair}
+#map{width:100%;background:#fffdf8;border-radius:18px;box-shadow:0 3px 0 rgba(19,88,80,.13);cursor:crosshair}
 #tip{display:flex;gap:8px;align-items:start;background:var(--mint);border-radius:18px;padding:12px 6px 12px 16px;margin-bottom:12px}#tip p{flex:1}#tip button{background:none;min-height:44px;padding:0 12px}
 .take{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px auto 8px;max-width:380px}.take .full{grid-column:1/-1}#again[aria-disabled=true]{opacity:.4;pointer-events:none}.take[aria-disabled=true]{opacity:.5;pointer-events:none}
 #msg{min-height:26px;font-weight:700;margin:6px 0}#bar{height:10px;background:#fff;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#f2714a;transition:width .2s}
@@ -65,7 +65,7 @@ header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;
 </style>
 <div class="wrap"><header><button id="back">← もどる</button><h1 id="title"></h1><p id="prog"></p><div id="gauge"><i></i></div></header>
 <div id="tip" role="status" hidden><p id="tiptext"></p><button id="tipx" aria-label="閉じる">✕</button></div></div>
-<div style="max-width:1100px;margin:auto"><canvas id="map" width="1500" height="1000" role="img" aria-label="完成図。見つけたピースの位置を番号で表示"></canvas></div>
+<div class="wrap"><canvas id="map" width="1500" height="1000" role="img" aria-label="完成図。見つけたピースの位置を番号で表示"></canvas></div>
 <div class="wrap">
 <div class="take" id="take" aria-disabled="true"><label class="btn im full"><img src="ui/03-capture-piece.png" width="380" height="56" alt="ピースを撮る"><input type="file" id="cam" accept="image/*" capture="environment"></label><label class="btn im" data-half><img src="ui/05-choose-photo.png" width="180" height="56" alt="写真から選ぶ"><input type="file" id="lib" accept="image/*" multiple></label><label class="btn im" data-half id="again" aria-disabled="true"><img src="ui/04-retry.png" width="180" height="56" alt="やり直し（取り消して撮り直す）"><input type="file" id="redo" accept="image/*" capture="environment" disabled></label></div>
 <div id="bar" hidden><i></i></div><p id="msg" role="status">準備しています…</p>
@@ -93,7 +93,8 @@ header{padding:8px 0 12px}#back{background:none;color:var(--pink);padding:4px 0;
 <script>
 {
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-let ref, puz = null, all = [], puzzles = [], items = [], sel = null, busy = false, halt = false, last = [], gen = 0, MW = 1500, MH = 1000, workers = [], seq = 0; const wait = new Map();
+let ref, puz = null, all = [], puzzles = [], items = [], sel = null, busy = false, halt = false, last = [], gen = 0, MW = 1500, MH = 1000, PAD = 68, // PAD: 絵のまわりの余白
+  workers = [], seq = 0; const wait = new Map();
 const say = t => $('msg').textContent = t;
 // --- 保存（この端末のブラウザ内） ---
 let db; const openDb = () => new Promise(r => { try { const q = indexedDB.open('piece-finder', 2); q.onupgradeneeded = () => { for (const n of ['items', 'puzzles']) if (!q.result.objectStoreNames.contains(n)) q.result.createObjectStore(n, { keyPath: 'id' }); }; q.onsuccess = () => r(q.result); q.onerror = q.onblocked = () => r(null); } catch { r(null); } });
@@ -156,7 +157,7 @@ async function start(p) {
   const my = ++gen; puz = p; page('play'); tip(''); $('title').textContent = p.name; $('take').setAttribute('aria-disabled', 'true'); redo(false); $('shot').hidden = $('bar').hidden = $('stop').hidden = true; say('準備しています…'); last = []; sel = null; busy = false; items = [];
   try {
     share(); const im = await createImageBitmap(p.blob); if (my !== gen) return; ref = im;
-    Core.setup(p.count, p.w / p.h); [MW, MH] = Core.HI; $('map').width = MW; $('map').height = MH; items = all.filter(i => i.pz === p.id && !i.gone).sort((a, b) => a.no - b.no);
+    Core.setup(p.count, p.w / p.h); [MW, MH] = Core.HI; PAD = Math.round(Math.max(44, Math.max(MW, MH) * .045)); $('map').width = MW + 2 * PAD; $('map').height = MH + 2 * PAD; items = all.filter(i => i.pz === p.id && !i.gone).sort((a, b) => a.no - b.no);
     for (const it of items) it.img ||= await pic(it.png); if (my !== gen) return; drawMap(); cards(); sync();
     const c = document.createElement('canvas'); c.width = MW; c.height = MH; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(ref, 0, 0, MW, MH); const px = g.getImageData(0, 0, MW, MH).data;
     const n = Math.max(2, Math.min(4, navigator.hardwareConcurrency || 4));
@@ -227,14 +228,16 @@ const pose = (g, it, r, k, ox, oy) => { const t = r.deg * Math.PI / 180, c = Mat
 const stamp = (g, it, r, k, ox, oy) => { pose(g, it, r, k, ox, oy); g.drawImage(it.img, -it.w / 2, -it.h / 2); g.setTransform(1, 0, 0, 1, 0, 0); };
 function outline(g, it, r, k, ox, oy, col, t) { const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = g.canvas.height; const q = c.getContext('2d'); for (let a = 0; a < 16; a++) stamp(q, it, r, k, ox + t * Math.cos(a * Math.PI / 8), oy + t * Math.sin(a * Math.PI / 8)); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'destination-out'; stamp(q, it, r, k, ox, oy); g.drawImage(c, 0, 0); }
 function drawMap() {
-  const g = $('map').getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ref, 0, 0, MW, MH); g.fillStyle = 'rgba(255,250,240,.46)'; g.fillRect(0, 0, MW, MH);
-  for (const it of items) if (it.placed) stamp(g, it, it.r[it.pick], 1, 0, 0);
+  const g = $('map').getContext('2d'), P = PAD; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, MW + 2 * P, MH + 2 * P); g.drawImage(ref, P, P, MW, MH); g.fillStyle = 'rgba(255,250,240,.4)'; g.fillRect(P, P, MW, MH);
+  g.strokeStyle = '#8dc5b6'; g.lineWidth = 4; g.strokeRect(P - 2, P - 2, MW + 4, MH + 4);
+  { const a = P - 14, L = P * 1.5, X = MW + 2 * P - a, Y = MH + 2 * P - a; g.strokeStyle = '#116c65'; g.lineWidth = 12; g.lineCap = g.lineJoin = 'round'; for (const [x, y, u, v] of [[a, a, 1, 1], [X, a, -1, 1], [X, Y, -1, -1], [a, Y, 1, -1]]) { g.beginPath(); g.moveTo(x + u * L, y); g.lineTo(x, y); g.lineTo(x, y + v * L); g.stroke(); } g.lineCap = 'butt'; } // 四隅の印
+  for (const it of items) if (it.placed) stamp(g, it, it.r[it.pick], 1, -P, -P);
   const s = items.find(i => i.id === sel), order = items.filter(i => !i.placed && i !== s); if (s) order.push(s);
-  for (const it of order) { const r = it.r[it.pick], on = it === s; stamp(g, it, r, 1, 0, 0); if (on) { outline(g, it, r, 1, 0, 0, '#0a8f83', 5); g.strokeStyle = '#0a8f83'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(r.x, 0); g.lineTo(r.x, MH); g.moveTo(0, r.y); g.lineTo(MW, r.y); g.stroke(); g.setLineDash([]); }
-    const R = on ? 34 : 24, y = r.y > 120 ? r.y - 62 : r.y + 62; g.fillStyle = '#c8451f'; g.beginPath(); g.arc(r.x, y, R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${R * 1.05}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.no, r.x, y + 1); }
+  for (const it of order) { const r = it.r[it.pick], on = it === s, x = r.x + P, y = r.y + P; stamp(g, it, r, 1, -P, -P); if (on) { outline(g, it, r, 1, -P, -P, '#0a8f83', 5); g.strokeStyle = '#0a8f83'; g.lineWidth = 3; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(x, P); g.lineTo(x, P + MH); g.moveTo(P, y); g.lineTo(P + MW, y); g.stroke(); g.setLineDash([]); }
+    const R = on ? 34 : 24, v = r.y > 120 ? y - 62 : y + 62; g.fillStyle = '#c8451f'; g.beginPath(); g.arc(x, v, R, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${R * 1.05}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(it.no, x, v + 1); }
   $('prog').textContent = `はめたピース ${items.filter(i => i.placed).length} / ${puz.count}`; $('gauge').firstChild.style.width = items.filter(i => i.placed).length / puz.count * 100 + '%';
 }
-$('map').onclick = e => { const b = e.target.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * MW, y = (e.clientY - b.top) / b.height * MH; let m = null, d = 80; for (const i of items) { const r = i.r[i.pick], q = Math.min(Math.hypot(r.x - x, r.y - y), Math.hypot(r.x - x, r.y + (r.y > 120 ? -62 : 62) - y)); if (q < d) { d = q; m = i; } } if (m) { sel = m.id; drawMap(); $('c' + m.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
+$('map').onclick = e => { const b = e.target.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * (MW + 2 * PAD) - PAD, y = (e.clientY - b.top) / b.height * (MH + 2 * PAD) - PAD; let m = null, d = 80; for (const i of items) { const r = i.r[i.pick], q = Math.min(Math.hypot(r.x - x, r.y - y), Math.hypot(r.x - x, r.y + (r.y > 120 ? -62 : 62) - y)); if (q < d) { d = q; m = i; } } if (m) { sel = m.id; drawMap(); $('c' + m.id)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } };
 // ピース数の約数の組から、縦横比に最も近い列数と段数を選ぶ
 function grid(p) { let best = null; for (let n = p.count; n >= p.count - 8 && n > 0; n--) for (let c = 1; c <= n; c++) if (n % c === 0) { const e = Math.abs(Math.log(c / (n / c) / (p.w / p.h))) + (p.count - n) * .02; if (!best || e < best[2]) best = [c, n / c, e]; } return best; }
 function where(r) { const [C, R] = grid(puz), X = Math.max(0, Math.min(.9999, r.x / MW)), Y = Math.max(0, Math.min(.9999, r.y / MH)), col = Math.floor(X * C) + 1, row = Math.floor(Y * R) + 1;
