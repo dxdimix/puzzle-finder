@@ -11,6 +11,7 @@
 ## 構成
 - docs/index.html 画面・保存・同期 / core.js 前処理と候補の絞り込み / worker.js 並列計算 / engine.js 計算エンジン(base64) / sw.js 圏外用の保存 / config.js 接続情報（公開してよいもののみ）
 - docs/ui/ ボタンの画像（持ち主が用意した素材）。配色はこの素材（深緑 #116c65・クリーム #fff8ed・ミント #e0f2eb）に合わせる
+- docs/ui/logo.svg ロゴ（持ち主の画像からSVGに起こしたもの）。icon-*.png はその絵の部分
 - src/match.c 照合 / segment.c 切り抜き / build.sh で engine.wasm と engine.js を作り直す（要 `pip install ziglang`）
 - src/make_reference.py 箱の写真と拡大写真から高精度な完成図を作る（手動用）
 - src/test_*.js 精度確認。テスト用の画像は著作物のため入れていない
@@ -24,4 +25,4 @@
 
 ## 注意
 - リポジトリは公開。完成図・ピースの写真・招待リンク・service_role 鍵を入れない
-- 更新時は sw.js の `puzzle-v4` の番号を上げる
+- 更新時は sw.js の `puzzle-v5` の番号を上げる
